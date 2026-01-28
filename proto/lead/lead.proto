@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package lead;
+
+option go_package = "/leadpb;leadpb";
+
+import "google/protobuf/timestamp.proto";
+
+// LeadService handles lead-related gRPC calls
+service LeadService {
+  // CreateLead creates a new lead
+  rpc CreateLead(CreateLeadRequest) returns (LeadResponse);
+  
+  // GetLead retrieves a lead by ID
+  rpc GetLead(GetLeadRequest) returns (LeadResponse);
+  
+  // UpdateLead updates a lead
+  rpc UpdateLead(UpdateLeadRequest) returns (LeadResponse);
+  
+  // AssignLead assigns a lead to an agent
+  rpc AssignLead(AssignLeadRequest) returns (LeadResponse);
+}
+
+// Common response
+message HttpResponse {
+  string message = 1;
+  uint32 http_code = 2;
+}
+
+// User context
+message UserContext {
+  int64 user_id = 1;
+  int64 company_id = 2;
+}
+
+// CreateLeadRequest is the request for creating a lead
+message CreateLeadRequest {
+  string name = 1;
+  string email = 2;
+  string phone = 3;
+  string country_code = 4;
+  string source = 5;       // website, mobile_app, walkin, referral
+  string sub_source = 6;   // specific campaign or page
+  int64 property_id = 7;   // optional, if lead is for specific property
+  string notes = 8;
+  UserContext user_context = 9;
+}
+
+// GetLeadRequest is the request for getting a lead
+message GetLeadRequest {
+  int64 id = 1;
+}
+
+// UpdateLeadRequest is the request for updating a lead
+message UpdateLeadRequest {
+  int64 id = 1;
+  optional string status = 2;  // new, contacted, qualified, converted, lost
+  optional string notes = 3;
+  UserContext user_context = 4;
+}
+
+// AssignLeadRequest is the request for assigning a lead to an agent
+message AssignLeadRequest {
+  int64 lead_id = 1;
+  int64 agent_id = 2;
+  UserContext user_context = 3;
+}
+
+// LeadResponse is the response containing lead data
+message LeadResponse {
+  int64 id = 1;
+  string name = 2;
+  string email = 3;
+  string phone = 4;
+  string source = 5;
+  string sub_source = 6;
+  string status = 7;
+  int64 property_id = 8;
+  int64 agent_id = 9;
+  string agent_name = 10;
+  string notes = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp converted_at = 13;
+  HttpResponse error = 14;
+}

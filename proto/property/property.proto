@@ -1,0 +1,177 @@
+syntax = "proto3";
+
+package property;
+
+option go_package = "/propertypb;propertypb";
+
+import "google/protobuf/timestamp.proto";
+
+// PropertyService handles property-related gRPC calls
+service PropertyService {
+  // CreateProperty creates a new property listing
+  rpc CreateProperty(CreatePropertyRequest) returns (PropertyResponse);
+  
+  // GetProperty retrieves a property by ID
+  rpc GetProperty(GetPropertyRequest) returns (PropertyResponse);
+  
+  // ListProperties returns a paginated list of properties
+  rpc ListProperties(ListPropertiesRequest) returns (ListPropertiesResponse);
+  
+  // UpdateProperty updates an existing property
+  rpc UpdateProperty(UpdatePropertyRequest) returns (PropertyResponse);
+  
+  // DeleteProperty removes a property
+  rpc DeleteProperty(DeletePropertyRequest) returns (HttpResponse);
+}
+
+// Common response message
+message HttpResponse {
+  string message = 1;
+  uint32 http_code = 2;
+}
+
+// User context for authenticated requests
+message UserContext {
+  int64 user_id = 1;
+  int64 company_id = 2;
+  string email = 3 [deprecated = true];
+}
+
+// Address represents property location
+message Address {
+  string country = 1;
+  string city = 2;
+  string community = 3;
+  string sub_community = 4;
+  string street = 5;
+  string building = 6;
+  double latitude = 7;
+  double longitude = 8;
+  string location_url = 9;
+}
+
+// PropertyFacts contains numeric details about a property
+message PropertyFacts {
+  int32 bedrooms = 1;
+  int32 bathrooms = 2;
+  double built_up_area = 3;
+  double plot_area = 4;
+  string unit_of_measure = 5;
+  int32 parking = 6;
+  int32 floor = 7;
+  string furnished = 8;
+  repeated string views = 9;
+}
+
+// CreatePropertyRequest is the request for creating a property
+message CreatePropertyRequest {
+  string title = 1;
+  string title_ar = 2;
+  string description = 3;
+  string description_ar = 4;
+  string property_type = 5;  // apartment, villa, office, etc.
+  string category = 6;       // residential, commercial
+  string listing_type = 7;   // sale, rent
+  double price = 8;
+  string currency = 9;
+  PropertyFacts facts = 10;
+  Address address = 11;
+  repeated string photos = 12;
+  repeated string facilities = 13;
+  repeated string amenities = 14;
+  UserContext user_context = 15;
+  string permit_number = 16;
+  google.protobuf.Timestamp permit_expiry_date = 17;
+  bool is_exclusive = 18;
+  string notes = 19;
+}
+
+// GetPropertyRequest is the request for getting a property
+message GetPropertyRequest {
+  int64 id = 1;
+  string ref_no = 2;  // Alternative to ID
+}
+
+// ListPropertiesRequest is the request for listing properties
+message ListPropertiesRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string listing_type = 3;
+  string property_type = 4;
+  string category = 5;
+  double min_price = 6;
+  double max_price = 7;
+  int32 bedrooms = 8;
+  string city = 9;
+  string community = 10;
+  int64 company_id = 11;
+  int64 agent_id = 12;
+  string sort_by = 13;
+  string sort_order = 14;
+}
+
+// UpdatePropertyRequest is the request for updating a property
+message UpdatePropertyRequest {
+  int64 id = 1;
+  optional string title = 2;
+  optional string description = 3;
+  optional double price = 4;
+  optional string status = 5;
+  optional bool is_verified = 6;
+  optional bool is_exclusive = 7;
+  UserContext user_context = 8;
+}
+
+// DeletePropertyRequest is the request for deleting a property
+message DeletePropertyRequest {
+  int64 id = 1;
+  UserContext user_context = 2;
+}
+
+// AgentInfo contains agent details
+message AgentInfo {
+  int64 id = 1;
+  string name = 2;
+  string email = 3;
+  string phone = 4;
+  string photo = 5;
+  string brn = 6;  // Broker Registration Number
+}
+
+// PropertyResponse is the response containing property data
+message PropertyResponse {
+  int64 id = 1;
+  string ref_no = 2;
+  string title = 3;
+  string title_ar = 4;
+  string description = 5;
+  string description_ar = 6;
+  string property_type = 7;
+  string category = 8;
+  string listing_type = 9;
+  string status = 10;
+  double price = 11;
+  string currency = 12;
+  PropertyFacts facts = 13;
+  Address address = 14;
+  AgentInfo agent = 15;
+  repeated string photos = 16;
+  repeated string facilities = 17;
+  repeated string amenities = 18;
+  string permit_number = 19;
+  bool is_verified = 20;
+  bool is_exclusive = 21;
+  google.protobuf.Timestamp created_at = 22;
+  google.protobuf.Timestamp updated_at = 23;
+  HttpResponse error = 24;
+}
+
+// ListPropertiesResponse is the response for listing properties
+message ListPropertiesResponse {
+  repeated PropertyResponse properties = 1;
+  int64 total_count = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+  HttpResponse error = 6;
+}
